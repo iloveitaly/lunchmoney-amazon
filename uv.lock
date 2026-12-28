@@ -1114,7 +1114,7 @@ httpx = [
 
 [[package]]
 name = "lunchmoney-python"
-version = "2.31.0"
+version = "2.32.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
@@ -1122,9 +1122,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/1d/e3/c159c4b2b479ed232c583c57914f2dd1683a795f762df9926a098b054f1e/lunchmoney_python-2.31.0.tar.gz", hash = "sha256:30d66cf97d19ffad6c8af998f496594572c288fbc8fff2c0ccadefa6db69af4d", size = 198264, upload-time = "2026-12-16T09:09:21.625Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/72/13/9a2487a1304e3927a4bda32f028330d6656af27f54e19a36b0a4389039f3/lunchmoney_python-2.32.0.tar.gz", hash = "sha256:c252ac155cfcfb35dc8bd89b799881cfec77e1ae3a23fe485fbe145ab32f5bb3", size = 203061, upload-time = "2026-12-24T23:58:34.691Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8e/72/edd423cc59fb493b4775c5d379eb1e67d99d4f9fe5fe48207388fbfb6690/lunchmoney_python-2.31.0-py3-none-any.whl", hash = "sha256:97fb8206d4e07063565415da7acdfb74e8c28c63786b1f9ac7e0d3c83a595826", size = 419713, upload-time = "2026-12-16T09:09:20.322Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/1f/94ebd3136b5759fa4ec7e4235975839ce334622b20f11ab112d3e8504199/lunchmoney_python-2.32.0-py3-none-any.whl", hash = "sha256:36f95e422531d1e7ca1d08fb28079fc2ba9f0a0729ae163265aad4feac21a2e2", size = 435096, upload-time = "2026-12-24T23:58:33.632Z" },
 ]
 
 [[package]]
