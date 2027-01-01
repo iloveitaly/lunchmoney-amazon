@@ -12,7 +12,8 @@ from structlog_config import LoggerWithContext, configure_logger
 
 def setup_logging(verbose: bool = False) -> LoggerWithContext:
     # Map AMAZON_LUNCHMONEY_LOG_PATH to PYTHON_LOG_PATH for structlog-config
-    if log_path := os.environ.get("AMAZON_LUNCHMONEY_LOG_PATH"):
+    log_path = os.environ.get("AMAZON_LUNCHMONEY_LOG_PATH")
+    if log_path is not None and log_path != "":
         os.environ["PYTHON_LOG_PATH"] = log_path
 
     if verbose:

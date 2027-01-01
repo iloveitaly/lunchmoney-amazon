@@ -3,8 +3,8 @@
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.codeActionsOnSave": {
-      "source.fixAll": "explicit",
-      "source.organizeImports": "explicit"
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
     },
     "editor.tabSize": 4
   },
@@ -12,21 +12,9 @@
     "editor.formatOnSave": true,
     "editor.tabSize": 4
   },
-  "python.analysis.autoFormatStrings": true,
 
-  // for import autosuggest
-  "python.analysis.indexing": true,
-  "python.analysis.autoImportCompletions": true,
-
-  "python.analysis.packageIndexDepths": [
-    {
-      "name": "",
-      "depth": 3,
-      "includeAllSymbols": true
-    }
-  ],
-
-  "cSpell.words": ["openai", "httpx"],
+  // Let astral-sh.ty provide Python language services without duplicating Pylance
+  "python.languageServer": "None",
 
   "files.exclude": {
     ".ruff_cache": true,

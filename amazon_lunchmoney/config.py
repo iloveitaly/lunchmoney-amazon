@@ -16,7 +16,7 @@ def map_ai_key(ai_key: str, model_name: str) -> None:
 
     Specific keys (e.g. OPENAI_API_KEY) already present in the environment take precedence.
     """
-    provider = model_name.split(":")[0]
+    provider = model_name.split(":", maxsplit=1)[0]
 
     # Map the universal key to the provider-specific environment variable name
     # https://ai.pydantic.dev/models/overview/
@@ -31,7 +31,9 @@ def map_ai_key(ai_key: str, model_name: str) -> None:
         "cohere": "CO_API_KEY",
     }
 
-    if (target_key := mapping.get(provider)) and target_key not in os.environ:
+    if (
+        target_key := mapping.get(provider)
+    ) is not None and target_key not in os.environ:
         os.environ[target_key] = ai_key
 
 
@@ -46,7 +48,8 @@ def update_env_variables() -> None:
 
     MODEL_NAME = os.environ.get("AMAZON_LUNCHMONEY_MODEL", DEFAULT_MODEL_NAME)
 
-    if ai_key := os.environ.get("AMAZON_LUNCHMONEY_AI_KEY") or os.environ.get("AI_KEY"):
+    ai_key = os.environ.get("AMAZON_LUNCHMONEY_AI_KEY") or os.environ.get("AI_KEY")
+    if ai_key is not None and ai_key != "":
         model_name = (
             os.environ.get("AMAZON_LUNCHMONEY_MODEL")
             or os.environ.get("MODEL")

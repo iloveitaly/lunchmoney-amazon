@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+import os
+from typing import Protocol
 
-import pydantic_ai
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, ModelSettings
 from pydantic_ai.exceptions import (
@@ -21,7 +21,7 @@ from .config import DEFAULT_MODEL_NAME, get_model_name, update_env_variables
 from .log import log
 from .lunchmoney import Category
 
-pydantic_ai.BANNER_ENABLED = False
+os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
 MODEL = DEFAULT_MODEL_NAME
 
@@ -106,10 +106,25 @@ def create_agent(
     )
 
 
+class _RunResult(Protocol):
+    output: object
+
+
+class _AgentLike(Protocol):
+    model: object
+
+    def run_sync(
+        self,
+        user_prompt: str,
+        *,
+        model_settings: ModelSettings | None = None,
+    ) -> _RunResult: ...
+
+
 def ai_transaction_summary(
     transaction_items: str,
     categories: list[Category],
-    agent: Any = None,
+    agent: Agent[None, TransactionSummary] | Model | _AgentLike | None = None,
 ) -> TransactionSummary:
     """Ask the AI to pick a category id and summarize the purchased items."""
     update_env_variables()
@@ -157,13 +172,10 @@ def ai_transaction_summary(
         chosen_id = summary_output.id
         summary = summary_output.summary or ""
     elif isinstance(summary_output, dict):
+        raw_id = summary_output.get("id")
         try:
-            chosen_id = (
-                int(summary_output["id"])
-                if summary_output.get("id") is not None
-                else None
-            )
-        except (TypeError, ValueError):
+            chosen_id = int(raw_id) if isinstance(raw_id, (int, float, str)) else None
+        except ValueError:
             chosen_id = None
         summary = str(summary_output.get("summary") or "")
     else:
@@ -195,14 +207,14 @@ def order_is_gift(transaction: AmazonTransaction, owner_names: list[str]) -> boo
 
 def build_note(orderid: str, existing_notes: str | None, summary: str | None) -> str:
     "Build the updated LM note with order number at the end"
-    if existing_notes and orderid in existing_notes:
+    if existing_notes is not None and orderid in existing_notes:
         return existing_notes
 
     parts: list[str] = []
-    if existing_notes and existing_notes.strip():
+    if existing_notes is not None and existing_notes.strip():
         parts.append(existing_notes.strip())
 
-    if summary and summary.strip() and summary.strip() not in parts:
+    if summary is not None and summary.strip() and summary.strip() not in parts:
         parts.append(summary.strip())
 
     if not parts:

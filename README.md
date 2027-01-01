@@ -38,7 +38,7 @@ just setup
 
 1. Use the [amazon order scraper](https://github.com/philipmulcahy/azad) to pull your amazon history.
    1. You want order view, not items, so we can match up charges to orders.![azad example](azad.png)
-2. Get a lunch money API key. Run `cp .env-example .env` and add your API key to `.env`, or input it directly via the command line.
+2. Get a lunch money API key. Copy `mise.local.example.toml` to `mise.local.toml` (or run `just setup`) and uncomment `LUNCH_MONEY_API_KEY`, or pass it directly via `--lunch-money-key`.
 3. Configure your AI provider:
 
 ```shell
@@ -126,6 +126,12 @@ LOG_LEVEL=debug amazon-lunchmoney -f '~/Downloads/amazon_order_history.csv' -c S
 
 - [ ] Indicate which purchases are HSA/FSA eligible and maybe generate receipt? This would need to be added to the scraper
 - [ ] Should match up refunds and categorize them appropriately
+
+## Local CLI development
+
+Run `just install_editable` to install this checkout globally in editable mode. Source changes are reflected without reinstalling.
+
+This requires `uv`, `just`, `zsh`, and `jq`. If mise is available, the recipe also updates every installed `pipx:amazon-lunchmoney` environment so mise can use the local checkout. Re-run after mise upgrades, which replace those editable installations.
 
 ---
 

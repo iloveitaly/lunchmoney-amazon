@@ -40,7 +40,7 @@ class _FakeLMClient:
     def __init__(self, token: str) -> None:
         self.token = token
         self.updates: list[tuple[int, int | None, str | None]] = []
-        self.metadata_updates: list[tuple[int, dict | None]] = []
+        self.metadata_updates: list[tuple[int, dict[str, object] | None]] = []
         self.date_range: tuple[datetime.date, datetime.date] | None = None
         _FakeLMClient.last = self
 
@@ -57,9 +57,9 @@ class _FakeLMClient:
         self,
         transaction_id: int,
         *,
-        category_id=None,
-        notes=None,
-        custom_metadata=None,
+        category_id: int | None = None,
+        notes: str | None = None,
+        custom_metadata: dict[str, object] | None = None,
     ) -> bool:
         self.updates.append((transaction_id, category_id, notes))
         self.metadata_updates.append((transaction_id, custom_metadata))
@@ -72,7 +72,9 @@ class _FakeAI:
     def __init__(self) -> None:
         self.calls = []
 
-    def __call__(self, items: str, categories, client=None) -> TransactionSummary:
+    def __call__(
+        self, items: str, categories: list[Category], client: object = None
+    ) -> TransactionSummary:
         self.calls.append(items)
         return TransactionSummary(id=42, summary="Reading material")
 
@@ -85,9 +87,9 @@ def csv_file(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def fakes(monkeypatch) -> _FakeAI:
+def fakes(monkeypatch: pytest.MonkeyPatch) -> _FakeAI:
     monkeypatch.setattr("amazon_lunchmoney.cli.LunchMoneyClient", _FakeLMClient)
-    monkeypatch.setattr("amazon_lunchmoney.cli.create_agent", lambda: object())
+    monkeypatch.setattr("amazon_lunchmoney.cli.create_agent", object)
     fake_ai = _FakeAI()
     monkeypatch.setattr("amazon_lunchmoney.cli.ai_transaction_summary", fake_ai)
     return fake_ai
@@ -108,7 +110,9 @@ def test_missing_required_options() -> None:
     assert result.exit_code != 0
 
 
-def test_missing_api_key(csv_file: Path, fakes: _FakeAI, monkeypatch) -> None:
+def test_missing_api_key(
+    csv_file: Path, fakes: _FakeAI, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.delenv("LUNCH_MONEY_API_KEY", raising=False)
     result = CliRunner().invoke(cli, ["-f", str(csv_file), "-c", "Shopping"])
 
@@ -151,7 +155,9 @@ def test_dry_run_updates_nothing(csv_file: Path, fakes: _FakeAI) -> None:
     )
 
 
-def test_matching_summary_log(csv_file: Path, fakes: _FakeAI, monkeypatch) -> None:
+def test_matching_summary_log(
+    csv_file: Path, fakes: _FakeAI, monkeypatch: pytest.MonkeyPatch
+) -> None:
     txs = [
         Transaction(
             id=100,
@@ -278,14 +284,16 @@ def test_version_option() -> None:
     assert "model:" in result.output
 
 
-def test_version_option_configured_model(monkeypatch) -> None:
+def test_version_option_configured_model(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AMAZON_LUNCHMONEY_MODEL", "openai:gpt-4o")
     result = CliRunner().invoke(cli, ["--version"])
     assert result.exit_code == 0
     assert "model: openai:gpt-4o" in result.output
 
 
-def test_limit_option(tmp_path: Path, fakes: _FakeAI, monkeypatch) -> None:
+def test_limit_option(
+    tmp_path: Path, fakes: _FakeAI, monkeypatch: pytest.MonkeyPatch
+) -> None:
     two_orders_csv = (
         CSV.replace("__TO__", "Michael Bianco")
         + 'D01-2222222-2222222,Pen,Office,Michael Bianco,2024-12-01,45.00,0,0,0,0,0,"2024-12-01: $45.00; "\n'
@@ -329,7 +337,9 @@ def test_invalid_limit_rejected(csv_file: Path, fakes: _FakeAI) -> None:
     assert "is not in the range" in result.output
 
 
-def test_verbose_flag(csv_file: Path, fakes: _FakeAI, monkeypatch) -> None:
+def test_verbose_flag(
+    csv_file: Path, fakes: _FakeAI, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.delenv("LOG_LEVEL", raising=False)
     result = CliRunner().invoke(
         cli, ["-f", str(csv_file), "-c", "Shopping", "-k", "key", "-v", "--dry-run"]
@@ -338,7 +348,9 @@ def test_verbose_flag(csv_file: Path, fakes: _FakeAI, monkeypatch) -> None:
     assert os.environ.get("LOG_LEVEL") == "DEBUG"
 
 
-def test_after_date_filters_orders(tmp_path: Path, fakes: _FakeAI, monkeypatch) -> None:
+def test_after_date_filters_orders(
+    tmp_path: Path, fakes: _FakeAI, monkeypatch: pytest.MonkeyPatch
+) -> None:
     orders_csv = (
         CSV.replace("__TO__", "Michael Bianco")
         + 'D01-2222222-2222222,Pen,Office,Michael Bianco,2024-12-15,45.00,0,0,0,0,0,"2024-12-15: $45.00; "\n'
@@ -386,7 +398,9 @@ def test_after_date_filters_orders(tmp_path: Path, fakes: _FakeAI, monkeypatch) 
     assert fakes.calls == ["Pen"]
 
 
-def test_after_date_shorthand_flag(tmp_path: Path, fakes: _FakeAI, monkeypatch) -> None:
+def test_after_date_shorthand_flag(
+    tmp_path: Path, fakes: _FakeAI, monkeypatch: pytest.MonkeyPatch
+) -> None:
     orders_csv = (
         CSV.replace("__TO__", "Michael Bianco")
         + 'D01-2222222-2222222,Pen,Office,Michael Bianco,2024-12-15,45.00,0,0,0,0,0,"2024-12-15: $45.00; "\n'
@@ -466,7 +480,7 @@ def test_after_date_filters_out_all_transactions(
 
 
 def test_skips_transaction_with_existing_amazon_order_id(
-    csv_file: Path, fakes: _FakeAI, monkeypatch
+    csv_file: Path, fakes: _FakeAI, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     txs = [
         Transaction(

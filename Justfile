@@ -5,37 +5,78 @@ set script-interpreter := ["zsh", "-euo", "pipefail"]
 # Ensure gh commands never trigger an interactive pager
 export GH_PAGER := "cat"
 
-# Set up the Python environment, done automatically for you when using direnv
+# Set up the Python environment. mise creates and activates .venv when the shell is activated.
 setup:
-    [ -f .env ] || cp .env-example .env
+    [ -f mise.local.toml ] || cp mise.local.example.toml mise.local.toml
     uv venv --allow-existing && uv sync
     # Calling the CLI tool installs a .pth file into the virtualenv for nice tracebacks
     uv run beautiful-traceback
-    # Keep IDE-specific rule files in sync with instructions.md
-    if [ -f instructions.md ]; then uvx llm-ide-rules explode; fi
-    @echo "activate: source ./.venv/bin/activate"
+    # Keep IDE-specific rule files and ignore entries in sync with instructions.md
+    if [ -f instructions.md ]; then uvx llm-ide-rules explode && uvx llm-ide-rules ignores all; fi
 
-# Start docker services
-docker_up:
-    docker compose up -d --wait
+# Install this checkout globally in editable mode, including existing mise environments.
+# Re-run after mise upgrades, which replace the editable installation.
+[script]
+install_editable:
+    command -v jq >/dev/null
+    metadata=$(uv run --no-project --python '>=3.13' python -c 'import json, tomllib; from pathlib import Path; p = tomllib.loads(Path("pyproject.toml").read_text())["project"]; print(json.dumps({"name": p["name"], "scripts": list(p.get("scripts", {}))}))')
+    package=$(echo "$metadata" | jq -r '.name')
+    # Python distribution names are normalized for uv/pipx environment directories.
+    env_name=$(echo "$package" | tr '[:upper:]' '[:lower:]' | sed -E 's/[-_.]+/-/g')
 
-docker_down:
-	docker compose down
+    uv tool install --force --editable .
 
-# Upgrade tool versions, python dependencies, and optionally bump pyproject.toml constraints
+    if ! command -v mise >/dev/null; then
+        echo "mise not on PATH; uv tool only"
+    else
+        installs=$(mise ls --json --installed "pipx:$package")
+        echo "$installs" | jq -r '.[].install_path' | while IFS= read -r install_path; do
+            [ -n "$install_path" ] || continue
+            py=""
+            for candidate in "$install_path/$env_name/bin/python" "$install_path/.mise-uv/.venv/bin/python"; do
+                if [ -x "$candidate" ]; then
+                    py="$candidate"
+                    break
+                fi
+            done
+            if [ -z "$py" ]; then
+                echo "skip $install_path (no venv python)"
+                continue
+            fi
+            echo "editable into mise env: $install_path"
+            uv pip install --python "$py" --reinstall-package "$package" --editable .
+        done
+    fi
+
+    echo "$metadata" | jq -r '.scripts[]' | while IFS= read -r cli; do
+        command -v "$cli"
+    done
+
+# Switch stale mise backends, upgrade tool versions and python dependencies, and optionally bump pyproject.toml constraints
 [script]
 [arg("bump_constraints", long="bump-constraints", value="true", help="Bump pyproject.toml minimum constraints using uv-bump")]
 upgrade bump_constraints="false":
-    mise self-update --yes
+    # A system-managed mise binary (for example /usr/local/bin/mise) cannot replace itself.
+    # Keep going so tool and dependency upgrades still run.
+    mise self-update --yes || echo "mise self-update skipped"
+    # Upgrade keeps the backend recorded in mise.lock. Switch first so the bump installs from the registry's current backend.
+    mise backends switch --yes
     mise upgrade --yes --local
+    # Upgrade rewrites the current platform. Lock refreshes the other lockfile_platforms entries.
+    mise lock
     uv sync --all-groups --all-extras -U
+
+    # Re-explode local instructions.md. Do not re-download; download's default repo
+    # is not the python-package-prompts repo this template copies from, and a
+    # download would replace project-specific edits.
+    if [ -f instructions.md ]; then uvx llm-ide-rules explode && uvx llm-ide-rules ignores all; fi
 
     if [ "{{bump_constraints}}" = "true" ]; then
         echo "Bumping pyproject.toml minimum constraints with uv-bump..."
         uvx uv-bump -v
     fi
 
-
+# Run tests
 test:
     uv run pytest -v
 
@@ -50,21 +91,12 @@ lint FILES=".":
         uv run ruff check --output-format=github {{FILES}} || exit_code=$?
         uv run ruff format --check {{FILES}} || exit_code=$?
 
-        uv run pyright {{FILES}} --outputjson > pyright_report.json || exit_code=$?
-        jq -r \
-            --arg root "${GITHUB_WORKSPACE:-}/" \
-            '
-                .generalDiagnostics[] |
-                .file as $file |
-                ($file | sub("^\\Q\($root)\\E"; "")) as $rel_file |
-                "::\(.severity) file=\($rel_file),line=\(.range.start.line),endLine=\(.range.end.line),col=\(.range.start.character),endColumn=\(.range.end.character)::\($rel_file):\(.range.start.line): \(.message)"
-            ' < pyright_report.json
-        rm pyright_report.json
+        uv run ty check --output-format=github {{FILES}} || exit_code=$?
     else
         # Local mode: regular output
         uv run ruff check {{FILES}} || exit_code=$?
         uv run ruff format --check {{FILES}} || exit_code=$?
-        uv run pyright {{FILES}} || exit_code=$?
+        uv run ty check {{FILES}} || exit_code=$?
     fi
 
     # Scan git history for secrets. `just gitleaks_baseline` writes .gitleaksignore.

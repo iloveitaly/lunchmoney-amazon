@@ -1,13 +1,12 @@
+import os
 import sys
 
-import pydantic_ai
-
-pydantic_ai.BANNER_ENABLED = False
+os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
 from .cli import cli as cli_command
 from .config import get_model_name, update_env_variables
 from .log import setup_logging
-from .version import __version__
+from .version import __version__ as __version__
 
 update_env_variables()
 
