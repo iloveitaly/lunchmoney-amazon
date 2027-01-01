@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
+from typing import override
 
 from ..amazon import AmazonTransaction
 from .base import OrderHistoryAdapter
@@ -24,6 +25,7 @@ class AzadAdapter(OrderHistoryAdapter):
 
     name = "azad"
 
+    @override
     def read(self, file_path: str | Path) -> list[AmazonTransaction]:
         with open(file_path, newline="", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)

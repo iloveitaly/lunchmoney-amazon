@@ -1,3 +1,6 @@
+# Match requires-python. Ruff will not suggest syntax from newer versions.
+target-version = "py312"
+
 extend-exclude = [
     "playground",
     "playground.py",
@@ -8,8 +11,13 @@ extend-exclude = [
 force-exclude = true
 
 [lint]
-# Add rules: isort (I), flake8-implicit-str-concat (ISC), pyupgrade (UP), flake8-comprehensions (C4), flake8-bugbear (B)
-extend-select = ["I", "ISC", "UP", "C4", "B"]
+# Preview so PYI033 (no type comments) also applies to .py files.
+# Scoped to the linter so the formatter stays on the stable style.
+preview = true
+# I, ISC, UP, C4, B: style and bug rules
+# ANN, PYI: require annotations and modern typing forms
+# blanket-type-ignore: disallow blanket `# type: ignore` comments
+extend-select = ["I", "ISC", "UP", "C4", "B", "ANN", "PYI", "blanket-type-ignore"]
 
 [lint.isort]
 section-order = [

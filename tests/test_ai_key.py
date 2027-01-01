@@ -4,7 +4,7 @@ from unittest.mock import patch
 from amazon_lunchmoney import update_env_variables
 
 
-def test_universal_ai_key_mapping():
+def test_universal_ai_key_mapping() -> None:
     # Test mapping for different providers
     test_cases = [
         ("openai:gpt-4", "OPENAI_API_KEY"),
@@ -30,7 +30,7 @@ def test_universal_ai_key_mapping():
             )
 
 
-def test_ai_key_precedence():
+def test_ai_key_precedence() -> None:
     # Specific AMAZON_LUNCHMONEY_<PROVIDER>_API_KEY should take precedence over AMAZON_LUNCHMONEY_AI_KEY
     with patch.dict(
         os.environ,
@@ -47,7 +47,7 @@ def test_ai_key_precedence():
         assert os.environ.get("OPENAI_API_KEY") == "specific-key"
 
 
-def test_standard_key_precedence():
+def test_standard_key_precedence() -> None:
     # Standard keys already in environment should take precedence over universal shortcut
     with patch.dict(
         os.environ,

@@ -1,0 +1,52 @@
+[environment]
+# Check every platform so a macOS checkout matches Linux CI.
+# python-version is omitted so ty uses the minimum from requires-python.
+python-platform = "all"
+
+[analysis]
+# `# type: ignore` does not suppress ty. Use `# ty: ignore[rule]`.
+respect-type-ignore-comments = false
+# Keep the default return-type-inference = "never": a missing annotation stays
+# Unknown, and Ruff ANN requires the annotation instead of inferring it.
+strict-equality-semantics = true
+strict-generic-narrowing = true
+
+[project-manager]
+# missing-direct-dependency reads the uv dependency graph. Needs uv >= 0.13.2.
+project = "uv"
+
+[terminal]
+# Warnings fail the process. This is ty's default; kept explicit.
+error-on-warning = true
+
+[rules]
+# Opt-in checks. Rules already enabled by default are left alone.
+blanket-ignore-comment = "error"
+disjoint-cast = "error"
+dynamic-function-decorator-return = "error"
+mismatched-enum-name = "error"
+mismatched-namedtuple-name = "error"
+mismatched-sentinel-name = "error"
+missing-direct-dependency = "error"
+missing-override-decorator = "error"
+missing-type-argument = "error"
+unsound-assignment = "error"
+unsound-return = "error"
+unsound-yield = "error"
+
+# These catch real bugs and also report unavoidable false positives.
+division-by-zero = "warn"
+possibly-missing-attribute = "warn"
+possibly-missing-import = "warn"
+possibly-unresolved-reference = "warn"
+redundant-condition-strict = "warn"
+truthiness-test-of-none-union = "warn"
+unsupported-dynamic-base = "warn"
+
+# invalid-legacy-positional-parameter stays off. It flags `__`-prefixed
+# parameters that are not using the obsolete PEP 484 positional-only convention.
+# This template targets Python 3.13+, which has `/` for that.
+
+[src]
+# Scratch and sample code. Gitignored paths such as .venv and tmp are already skipped.
+exclude = ["examples", "playground", "playground.py"]

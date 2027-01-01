@@ -17,15 +17,25 @@ from amazon_lunchmoney.categorize import (
 from amazon_lunchmoney.lunchmoney import Category
 
 
-def _category(id: int, name: str, **overrides) -> Category:
-    defaults = {
-        "description": None,
-        "is_income": False,
-        "archived": False,
-        "exclude_from_budget": False,
-        "is_group": False,
-    }
-    return Category(id=id, name=name, **{**defaults, **overrides})
+def _category(
+    id: int,
+    name: str,
+    *,
+    description: str | None = None,
+    is_income: bool = False,
+    archived: bool = False,
+    exclude_from_budget: bool = False,
+    is_group: bool = False,
+) -> Category:
+    return Category(
+        id=id,
+        name=name,
+        description=description,
+        is_income=is_income,
+        archived=archived,
+        exclude_from_budget=exclude_from_budget,
+        is_group=is_group,
+    )
 
 
 from unittest.mock import MagicMock

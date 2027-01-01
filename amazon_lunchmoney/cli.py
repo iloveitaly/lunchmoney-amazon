@@ -141,7 +141,7 @@ def cli(
         after_date=after_date_val,
     )
 
-    if not lunch_money_key:
+    if lunch_money_key is None or lunch_money_key == "":
         raise click.ClickException("Lunch Money API key not set")
 
     client = LunchMoneyClient(token=lunch_money_key)
@@ -215,7 +215,7 @@ def cli(
     skipped_count = 0
 
     for transaction in uncategorized:
-        if transaction.custom_metadata and transaction.custom_metadata.get(
+        if transaction.custom_metadata is not None and transaction.custom_metadata.get(
             "amazon_order_id"
         ):
             log.debug(
@@ -225,7 +225,7 @@ def cli(
             skipped_count += 1
             continue
 
-        if transaction.is_group or transaction.group_id:
+        if transaction.is_group or bool(transaction.group_id):
             log.warning("skipping group transaction", id=transaction.id)
             skipped_count += 1
             continue

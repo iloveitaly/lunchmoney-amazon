@@ -7,8 +7,8 @@ from amazon_lunchmoney.amazon import is_matchable
 from amazon_lunchmoney.formats.amazon_shopping_mcp import AmazonShoppingMcpAdapter
 
 
-def _mcp_row(**overrides) -> dict:
-    row = {
+def _mcp_row(**overrides: object) -> dict[str, object]:
+    row: dict[str, object] = {
         "order_number": "112-7108886-6473855",
         "order_date": "September 28, 2021",
         "order_total": "$14.00",
@@ -19,7 +19,7 @@ def _mcp_row(**overrides) -> dict:
     return {**row, **overrides}
 
 
-def _write_jsonl(tmp_path: Path, rows: list) -> Path:
+def _write_jsonl(tmp_path: Path, rows: list[dict[str, object]]) -> Path:
     path = tmp_path / "orders.jsonl"
     path.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     return path

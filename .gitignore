@@ -103,6 +103,8 @@ celerybeat.pid
 
 # Environments
 .env
+mise.local.toml
+mise.*.local.toml
 .venv
 env/
 venv/

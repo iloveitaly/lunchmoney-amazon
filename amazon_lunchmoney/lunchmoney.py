@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Mapping
 from typing import Any
 
 import lunchmoney
@@ -24,27 +25,31 @@ class Category(BaseModel):
     is_group: bool = False
 
     @classmethod
-    def from_api(cls, cat: Any) -> Category:
+    def from_api(cls, cat: object) -> Category:
         if isinstance(cat, cls):
             return cat
-        if isinstance(cat, dict):
-            return cls(
-                id=cat["id"],
-                name=cat["name"],
-                description=cat.get("description"),
-                is_income=bool(cat.get("is_income", False)),
-                archived=bool(cat.get("archived", False)),
-                exclude_from_budget=bool(cat.get("exclude_from_budget", False)),
-                is_group=bool(cat.get("is_group", False)),
+        if isinstance(cat, Mapping):
+            return cls.model_validate(
+                {
+                    "id": cat.get("id"),
+                    "name": cat.get("name"),
+                    "description": cat.get("description"),
+                    "is_income": bool(cat.get("is_income", False)),
+                    "archived": bool(cat.get("archived", False)),
+                    "exclude_from_budget": bool(cat.get("exclude_from_budget", False)),
+                    "is_group": bool(cat.get("is_group", False)),
+                }
             )
-        return cls(
-            id=cat.id,
-            name=cat.name,
-            description=cat.description,
-            is_income=bool(cat.is_income),
-            archived=bool(cat.archived),
-            exclude_from_budget=bool(cat.exclude_from_budget),
-            is_group=bool(cat.is_group),
+        return cls.model_validate(
+            {
+                "id": getattr(cat, "id", None),
+                "name": getattr(cat, "name", None),
+                "description": getattr(cat, "description", None),
+                "is_income": bool(getattr(cat, "is_income", False)),
+                "archived": bool(getattr(cat, "archived", False)),
+                "exclude_from_budget": bool(getattr(cat, "exclude_from_budget", False)),
+                "is_group": bool(getattr(cat, "is_group", False)),
+            }
         )
 
 
@@ -60,36 +65,44 @@ class Transaction(BaseModel):
     custom_metadata: dict[str, Any] | None = None
 
     @classmethod
-    def from_api(cls, t: Any) -> Transaction:
+    def from_api(cls, t: object) -> Transaction:
         if isinstance(t, cls):
             return t
-        if isinstance(t, dict):
-            return cls(
-                id=t["id"],
-                date=str(t["date"]),
-                payee=t["payee"],
-                amount=str(t["amount"]),
-                notes=t.get("notes"),
-                category_id=t.get("category_id"),
-                is_group=bool(t.get("is_group", t.get("is_group_parent", False))),
-                group_id=t.get("group_id", t.get("group_parent_id")),
-                custom_metadata=t.get("custom_metadata"),
+        if isinstance(t, Mapping):
+            return cls.model_validate(
+                {
+                    "id": t.get("id"),
+                    "date": str(t.get("date")),
+                    "payee": t.get("payee"),
+                    "amount": str(t.get("amount")),
+                    "notes": t.get("notes"),
+                    "category_id": t.get("category_id"),
+                    "is_group": bool(
+                        t.get("is_group", t.get("is_group_parent", False))
+                    ),
+                    "group_id": t.get("group_id", t.get("group_parent_id")),
+                    "custom_metadata": t.get("custom_metadata"),
+                }
             )
         date_val = getattr(t, "var_date", getattr(t, "date", None))
         if isinstance(date_val, (datetime.date, datetime.datetime)):
             date_str = date_val.isoformat()
         else:
             date_str = str(date_val or "")
-        return cls(
-            id=t.id,
-            date=date_str,
-            payee=t.payee,
-            amount=str(t.amount),
-            notes=t.notes,
-            category_id=t.category_id,
-            is_group=bool(getattr(t, "is_group_parent", getattr(t, "is_group", False))),
-            group_id=getattr(t, "group_parent_id", getattr(t, "group_id", None)),
-            custom_metadata=getattr(t, "custom_metadata", None),
+        return cls.model_validate(
+            {
+                "id": getattr(t, "id", None),
+                "date": date_str,
+                "payee": getattr(t, "payee", None),
+                "amount": str(getattr(t, "amount", "")),
+                "notes": getattr(t, "notes", None),
+                "category_id": getattr(t, "category_id", None),
+                "is_group": bool(
+                    getattr(t, "is_group_parent", getattr(t, "is_group", False))
+                ),
+                "group_id": getattr(t, "group_parent_id", getattr(t, "group_id", None)),
+                "custom_metadata": getattr(t, "custom_metadata", None),
+            }
         )
 
 
@@ -151,16 +164,13 @@ class LunchMoneyClient:
         custom_metadata: dict[str, Any] | None = None,
     ) -> bool:
         "Update a transaction's category, notes, and/or custom metadata"
-        params = {
-            k: v
-            for k, v in {
-                "category_id": category_id,
-                "notes": notes,
-                "custom_metadata": custom_metadata,
-            }.items()
-            if v is not None
-        }
-        update_obj = lunchmoney.UpdateTransactionObject(**params)
+        update_obj = lunchmoney.UpdateTransactionObject()
+        if category_id is not None:
+            update_obj.category_id = category_id
+        if notes is not None:
+            update_obj.notes = notes
+        if custom_metadata is not None:
+            update_obj.custom_metadata = custom_metadata
         # the sdk's response map only includes 201 so 200 responses deserialize to none
         try:
             response = self.transactions_api.update_transaction_with_http_info(

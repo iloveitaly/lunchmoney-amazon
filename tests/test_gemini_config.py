@@ -7,7 +7,9 @@ from amazon_lunchmoney.lunchmoney import Category
 
 
 @patch("amazon_lunchmoney.categorize.create_agent")
-def test_ai_transaction_summary_gemini_thinking_config(mock_create_agent):
+def test_ai_transaction_summary_gemini_thinking_config(
+    mock_create_agent: MagicMock,
+) -> None:
     mock_agent_instance = MagicMock()
     mock_agent_instance.model = MagicMock(spec=GoogleModel)
     mock_agent_instance.run_sync.return_value = MagicMock(
@@ -23,7 +25,9 @@ def test_ai_transaction_summary_gemini_thinking_config(mock_create_agent):
 
 
 @patch("amazon_lunchmoney.categorize.create_agent")
-def test_ai_transaction_summary_non_gemini_no_config(mock_create_agent):
+def test_ai_transaction_summary_non_gemini_no_config(
+    mock_create_agent: MagicMock,
+) -> None:
     mock_agent_instance = MagicMock()
     mock_agent_instance.model = MagicMock()
     mock_agent_instance.run_sync.return_value = MagicMock(

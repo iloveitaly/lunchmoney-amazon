@@ -1,8 +1,7 @@
 [tools]
-python = "3.14"
+python = "3.15"
 
 uv = "latest"
-direnv = "latest"
 gitleaks = "latest"
 "github:casey/just" = "latest"
 
@@ -11,3 +10,15 @@ gitleaks = "latest"
 
 [settings]
 python.uv_venv_auto = "create|source"
+# Linux and macOS only; generated projects do not target Windows.
+lockfile_platforms = [
+  "linux-x64",
+  "linux-x64-musl",
+  "linux-arm64",
+  "linux-arm64-musl",
+  "macos-x64",
+  "macos-arm64",
+]
+
+[env]
+LOG_LEVEL = "DEBUG"

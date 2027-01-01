@@ -57,7 +57,13 @@ def test_get_all_transactions_pages_until_exhausted() -> None:
 
     seen_offsets: list[int] = []
 
-    def mock_get_all(start_date, end_date, limit, offset, include_metadata=None):
+    def mock_get_all(
+        start_date: datetime.date,
+        end_date: datetime.date,
+        limit: int,
+        offset: int,
+        include_metadata: bool | None = None,
+    ) -> SimpleNamespace:
         assert start_date == datetime.date(2024, 12, 1)
         assert end_date == datetime.date(2024, 12, 31)
         assert include_metadata is True
@@ -80,9 +86,11 @@ def test_get_all_transactions_pages_until_exhausted() -> None:
 
 def test_update_transaction_sends_category_and_notes() -> None:
     client = LunchMoneyClient(token="test-token")
-    update_calls: list[tuple[int, object]] = []
+    update_calls: list[tuple[int, lunchmoney.UpdateTransactionObject]] = []
 
-    def mock_update(id, update_transaction_object):
+    def mock_update(
+        id: int, update_transaction_object: lunchmoney.UpdateTransactionObject
+    ) -> SimpleNamespace:
         update_calls.append((id, update_transaction_object))
         return SimpleNamespace(status_code=200, raw_data=b"", data=None)
 
@@ -101,9 +109,11 @@ def test_update_transaction_sends_category_and_notes() -> None:
 
 def test_update_transaction_omits_unset_fields() -> None:
     client = LunchMoneyClient(token="test-token")
-    update_calls: list[tuple[int, object]] = []
+    update_calls: list[tuple[int, lunchmoney.UpdateTransactionObject]] = []
 
-    def mock_update(id, update_transaction_object):
+    def mock_update(
+        id: int, update_transaction_object: lunchmoney.UpdateTransactionObject
+    ) -> SimpleNamespace:
         update_calls.append((id, update_transaction_object))
         return SimpleNamespace(status_code=200, raw_data=b"", data=None)
 
@@ -123,9 +133,11 @@ def test_update_transaction_omits_unset_fields() -> None:
 
 def test_update_transaction_sends_custom_metadata() -> None:
     client = LunchMoneyClient(token="test-token")
-    update_calls: list[tuple[int, object]] = []
+    update_calls: list[tuple[int, lunchmoney.UpdateTransactionObject]] = []
 
-    def mock_update(id, update_transaction_object):
+    def mock_update(
+        id: int, update_transaction_object: lunchmoney.UpdateTransactionObject
+    ) -> SimpleNamespace:
         update_calls.append((id, update_transaction_object))
         return SimpleNamespace(status_code=200, raw_data=b"", data=None)
 

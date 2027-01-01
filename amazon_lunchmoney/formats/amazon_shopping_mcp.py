@@ -9,7 +9,7 @@ from __future__ import annotations
 import datetime
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, override
 
 from ..amazon import AmazonTransaction
 from ..log import log
@@ -55,6 +55,7 @@ class AmazonShoppingMcpAdapter(OrderHistoryAdapter):
 
     name = "amazon-shopping-mcp"
 
+    @override
     def read(self, file_path: str | Path) -> list[AmazonTransaction]:
         transactions: list[AmazonTransaction] = []
         with open(file_path, encoding="utf-8") as f:

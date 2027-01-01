@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Enhance and categorize Amazon transactions in Lunch Money using your order history and AI"
 keywords = ["lunchmoney", "amazon", "finance", "cli"]
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -11,11 +13,14 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
     "click>=8.1.0",
     "lunchmoney-python>=2.27.0",
+    "pydantic>=2.12",
     "pydantic-ai-slim[anthropic,google,openai]>=2.46.0",
+    "structlog>=25.2.0",
     "structlog-config>=0.15.0",
 ]
 authors = [{ name = "Michael Bianco", email = "mike@mikebian.co" }]
@@ -27,13 +32,13 @@ all-providers = [
     "pydantic-ai>=2.46.0",
 ]
 
-# additional packaging information: https://packaging.python.org/en/latest/specifications/core-metadata/#license
 [project.scripts]
 amazon-lunchmoney = "amazon_lunchmoney:main"
 
 
 [build-system]
-requires = ["uv_build>=0.11.0,<0.15"]
+# Upper bound tracks the next uv minor. Bump it when a new minor is released.
+requires = ["uv_build>=0.13.15,<0.15"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
@@ -42,20 +47,18 @@ module-root = ""
 
 [dependency-groups]
 dev = [
-    "pytest>=8.3.4",
-    "pyright[nodejs]>=1.1.408",
-    "ruff>=0.15.0",
-    "coverage>=7.13.4",
-    "pytest-cov>=7.0.0",
+    "pytest>=9.2.0",
+    "ty>=1.4.0",
+    "ruff>=0.17.7",
+    "coverage>=7.18.0",
+    "pytest-cov>=7.1.0",
     "covdefaults>=2.3.0",
     "beautiful-traceback>=1.0.2",
 ]
 
-[tool.pyright]
-exclude = ["examples/", "playground/", "tmp/", ".venv/", "tests/"]
-
-[tool.pytest.ini_options]
-addopts = "--cov --cov-report=term-missing --cov-report=html:tmp/htmlcov"
+[tool.pytest]
+addopts = ["--cov", "--cov-report=term-missing", "--cov-report=html:tmp/htmlcov"]
+testpaths = ["tests"]
 
 [tool.coverage.run]
 plugins = ["covdefaults"]
